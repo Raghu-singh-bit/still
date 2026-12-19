@@ -66,8 +66,7 @@ jobs:
           cp -r /tmp/still-android-main/* src-tauri/gen/android/app/src/main/
 
       - name: Build Android APK
-        run: cargo tauri android build --apk true --target aarch64 armv7 --debug
-
+        run: cargo tauri android build --apk --target aarch64 --target armv7 --debug
       - name: Locate built APK
         id: find_apk
         run: |
