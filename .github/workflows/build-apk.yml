@@ -57,7 +57,32 @@ jobs:
 
       - name: Install Tauri v2 CLI
         run: cargo install tauri-cli --version "^2.0" --locked
-
+       - name: Generate Still OLED app icon
+        run: |
+          python3 - << 'EOF'
+          import os, struct, zlib
+          os.makedirs("src-tauri/icons", exist_ok=True)
+          w = h = 512
+          raw = bytearray()
+          for y in range(h):
+              raw.append(0)
+              dy = y - 256
+              for x in range(w):
+                  dx = x - 256
+                  d2 = dx*dx + dy*dy
+                  if 118*118 <= d2 <= 132*132:
+                      raw.extend((250, 250, 250, 255))
+                  elif d2 <= 22*22:
+                      raw.extend((52, 211, 153, 255))
+                  else:
+                      raw.extend((9, 9, 11, 255))
+          def chunk(tag, data):
+              return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b"")
+          with open("src-tauri/icons/icon.png", "wb") as f:
+              f.write(png)
+          EOF
+          cargo tauri icon src-tauri/icons/icon.png
       - name: Initialize Tauri Android Gradle project & overlay Still hooks
         run: |
           cp -r src-tauri/gen/android/app/src/main /tmp/still-android-main
