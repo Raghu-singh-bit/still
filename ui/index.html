@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Still — Digital Wellbeing</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- OLED Splash Screen -->
+  <div id="splash" class="splash" aria-label="Still Splash Screen">
+    <div class="splash-center">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M43 18C43 12.5 38 9 31.5 9C24.5 9 19.5 13 19.5 18.5C19.5 24.5 25 27.5 32.5 30C40.5 32.6 45 36 45 43C45 49.5 39.5 54 31.5 54C23.5 54 18 49.5 18 43.5"
+              stroke="#FAFAFA" stroke-width="2.2" stroke-linecap="round" />
+        <circle cx="32" cy="30" r="2.5" fill="#34D399" />
+      </svg>
+      <div class="splash-wordmark">Still</div>
+    </div>
+    <div class="splash-signature">RAGHAVENDRA</div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="top-left">
+        <div id="top-date" class="top-date">SAT, DEC 19</div>
+        <div class="top-title-row">
+          <h1 id="top-title" class="top-title">Home</h1>
+          <span class="version-pill">v1.0</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="strict-pill" class="strict-pill" type="button" title="Toggle Timer Strict Lock">
+          <span class="strict-dot"></span>
+          <span id="strict-pill-text">Strict Off</span>
+        </button>
+        <button id="open-settings" class="icon-btn" type="button" aria-label="Settings & Permissions">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scroll Area -->
+    <main class="content">
+      <!-- HOME TAB -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Daily Productivity Score</span>
+            <span class="card-sub">Today</span>
+          </div>
+          <div class="hero-row">
+            <div id="home-score" class="score-value mono">76%</div>
+            <div class="screen-time">
+              <div id="home-total-time" class="screen-time-val mono">3h 52m</div>
+              <div class="screen-time-lbl">Total Screen Time</div>
+            </div>
+          </div>
+          <div class="breakdown-bar">
+            <div id="seg-p" class="seg-p" style="width:52%"></div>
+            <div id="seg-n" class="seg-n" style="width:33%"></div>
+            <div id="seg-u" class="seg-u" style="width:15%"></div>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="dot dot-p"></span>Productive <span id="lbl-p" class="mono">2h 02m</span></span>
+            <span class="legend-item"><span class="dot dot-n"></span>Neutral <span id="lbl-n" class="mono">1h 16m</span></span>
+            <span class="legend-item"><span class="dot dot-u"></span>Unprod <span id="lbl-u" class="mono">34m</span></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Quick Focus</span>
+            <span class="card-sub">OLED Session</span>
+          </div>
+          <div class="btn-row">
+            <button id="quick-pomo" class="btn btn-primary" type="button">Start Pomodoro</button>
+            <button id="quick-focus" class="btn" type="button">Focus Timer</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Active Blockers</span>
+            <span class="dot dot-p"></span>
+          </div>
+          <div id="home-blockers-summary" class="card-sub">Quiet Guard Active · 3/3 Short-form feeds guarded</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Approaching App Limits</span>
+            <span class="card-sub">&ge; 70%</span>
+          </div>
+          <div id="home-approaching-limits"></div>
+        </div>
+      </section>
+
+      <!-- TIMERS TAB -->
+      <section id="tab-timers" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Pomodoro</span>
+            <span id="pomo-phase-label" class="card-sub mono">Work · Cycle 1/4</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div id="pomo-cycles" class="cycle-dots"></div>
+            <button id="skip-pomo-btn" class="btn btn-ghost btn-sm" type="button">Skip Phase &rarr;</button>
+          </div>
+          <div class="config-grid">
+            <label class="config-box">Work (m)<input id="pomo-work" class="input mono" type="number" min="1" max="120" value="25" /></label>
+            <label class="config-box">Short (m)<input id="pomo-short" class="input mono" type="number" min="1" max="60" value="5" /></label>
+            <label class="config-box">Long (m)<input id="pomo-long" class="input mono" type="number" min="1" max="60" value="15" /></label>
+          </div>
+          <button id="start-pomo-btn" class="btn btn-primary" type="button">Begin Pomodoro Session</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Focus Timer</span>
+            <span class="card-sub">Countdown / Stopwatch</span>
+          </div>
+          <div class="btn-row">
+            <select id="focus-mode-select" class="input">
+              <option value="countdown">Countdown</option>
+              <option value="stopwatch">Stopwatch</option>
+            </select>
+            <select id="focus-label-select" class="input">
+              <option value="Deep Work">Deep Work</option>
+              <option value="Study">Study</option>
+              <option value="Coding">Coding</option>
+              <option value="Reading">Reading</option>
+            </select>
+          </div>
+          <div class="inline-form">
+            <input id="focus-minutes" class="input mono" type="number" min="1" max="240" value="45" aria-label="Minutes" />
+            <button id="start-focus-btn" class="btn btn-primary" type="button">Start Focus</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOCKERS TAB -->
+      <section id="tab-blockers" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Smart YouTube Quiet Guard</span>
+            <span class="card-sub">Official · ReVanced · RVX</span>
+          </div>
+
+          <div class="btn-row">
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;">
+              <div class="card-sub">Study YT Today</div>
+              <div id="yt-study-min" class="mono" style="font-size:18px;color:var(--emerald);">64m</div>
+            </div>
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;">
+              <div class="card-sub">Distracting YT</div>
+              <div id="yt-distract-min" class="mono" style="font-size:18px;color:var(--red);">12m</div>
+            </div>
+          </div>
+
+          <div style="font-size:12px;color:var(--muted);">
+            Last detected: <span id="yt-last-detected" style="color:var(--text);">3Blue1Brown · Productive</span>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-meta"><span class="toggle-label">Auto-Classify YouTube Channels</span><span class="toggle-desc">On-device Rust keyword &amp; handle classifier</span></div>
+            <label class="switch"><input id="yt-auto-classify" type="checkbox" checked /><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-meta"><span class="toggle-label">Keep Study Channels Open Past Limit</span><span class="toggle-desc">Exempts Productive channels from YT daily cap</span></div>
+            <label class="switch"><input id="yt-keep-study" type="checkbox" checked /><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-meta"><span class="toggle-label">Quiet Study Mode</span><span class="toggle-desc">Pauses Neutral / unclassified videos after 550ms</span></div>
+            <label class="switch"><input id="yt-quiet-study" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-meta"><span class="toggle-label">Silent Nudge Banner Only</span><span class="toggle-desc">Calm pill nudge instead of full-screen pause</span></div>
+            <label class="switch"><input id="yt-silent-nudge" type="checkbox" /><span class="slider"></span></label>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px;">
+            <span class="card-sub">Study Channel Whitelist</span>
+            <div id="whitelist-chips" class="chip-list"></div>
+            <div class="inline-form">
+              <input id="whitelist-input" class="input" type="text" placeholder="Add @channel or name..." />
+              <button id="add-whitelist-btn" class="btn btn-sm" type="button">Add</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Shorts, Reels &amp; Spotlight</span>
+            <span class="card-sub">0m Strict – 30m</span>
+          </div>
+
+          <div class="range-wrap">
+            <div class="toggle-row">
+              <span class="toggle-label">YouTube Shorts</span>
+              <label class="switch"><input id="sf-shorts-toggle" type="checkbox" checked /><span class="slider"></span></label>
+            </div>
+            <div class="range-header"><span>Daily allowance</span><span id="sf-shorts-val" class="mono">0m Strict</span></div>
+            <input id="sf-shorts-range" type="range" min="0" max="30" step="5" value="0" />
+          </div>
+
+          <div class="range-wrap">
+            <div class="toggle-row">
+              <span class="toggle-label">Instagram Reels</span>
+              <label class="switch"><input id="sf-reels-toggle" type="checkbox" checked /><span class="slider"></span></label>
+            </div>
+            <div class="range-header"><span>Daily allowance</span><span id="sf-reels-val" class="mono">10m / day</span></div>
+            <input id="sf-reels-range" type="range" min="0" max="30" step="5" value="10" />
+          </div>
+
+          <div class="range-wrap">
+            <div class="toggle-row">
+              <span class="toggle-label">Snapchat Spotlight</span>
+              <label class="switch"><input id="sf-spotlight-toggle" type="checkbox" checked /><span class="slider"></span></label>
+            </div>
+            <div class="range-header"><span>Daily allowance</span><span id="sf-spotlight-val" class="mono">0m Strict</span></div>
+            <input id="sf-spotlight-range" type="range" min="0" max="30" step="5" value="0" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Per-App Daily Limits</span>
+            <span class="card-sub">80% Warn · 100% Lock</span>
+          </div>
+          <div id="app-limits-list"></div>
+          <div class="inline-form">
+            <input id="limit-app-name" class="input" type="text" placeholder="App name (e.g. Reddit)" />
+            <input id="limit-app-min" class="input mono" style="max-width:76px;" type="number" min="5" max="300" value="30" />
+            <button id="add-limit-btn" class="btn btn-sm" type="button">Add</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS TAB -->
+      <section id="tab-analytics" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div class="segmented">
+              <button class="seg-btn active" data-tf="Today" type="button">Today</button>
+              <button class="seg-btn" data-tf="Days7" type="button">7d</button>
+              <button class="seg-btn" data-tf="Days28" type="button">28d</button>
+            </div>
+            <div class="segmented">
+              <button class="seg-btn active" data-chart="bar" type="button">Bar</button>
+              <button class="seg-btn" data-chart="line" type="button">Line</button>
+            </div>
+          </div>
+          <canvas id="analytics-chart" class="chart-canvas"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Installed Apps</span>
+            <span class="card-sub">Tap P / N / U to retag</span>
+          </div>
+          <div id="analytics-app-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 4-Tab Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button class="nav-btn active" data-tab="home" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-tab="timers" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+        <span>Timers</span>
+      </button>
+      <button class="nav-btn" data-tab="blockers" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Blockers</span>
+      </button>
+      <button class="nav-btn" data-tab="analytics" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10m6 10V4m6 16v-7m6 7v-4"/></svg>
+        <span>Analytics</span>
+      </button>
+    </nav>
+
+    <!-- Settings & Permissions Full-Height Slide-Over -->
+    <aside id="settings-panel" class="slide-over" aria-label="Settings and Permissions">
+      <div class="slide-header">
+        <button id="close-settings" class="back-btn" type="button">&lt; Back</button>
+        <span class="card-title">Settings &amp; Permissions</span>
+        <span style="width:44px;"></span>
+      </div>
+
+      <div class="content">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Permission Health Diagnostics</span>
+            <button id="refresh-perms" class="btn btn-sm" type="button">Refresh</button>
+          </div>
+          <div id="permissions-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Timer Strict Lock</span>
+            <span class="card-sub">Focus Only</span>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-meta">
+              <span class="toggle-label">Lock Active Focus Timers</span>
+              <span class="toggle-desc">Prevents ending active Pomodoro or Focus sessions early. Never touches Device Admin or Android Settings.</span>
+            </div>
+            <label class="switch"><input id="settings-strict-lock" type="checkbox" /><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-footer mono">
+        Still v1.0 · Build 10 · OLED Minimalism
+      </div>
+    </aside>
+
+    <!-- Immersive OLED Active Session Overlay -->
+    <div id="timer-overlay" class="timer-overlay" role="dialog" aria-modal="true">
+      <div id="overlay-mode" class="card-sub mono" style="letter-spacing:0.14em;">POMODORO · STUDY</div>
+      <div class="breathing-ring">
+        <div id="overlay-clock" class="timer-clock mono">25:00</div>
+        <div class="card-sub">Stay Still</div>
+      </div>
+      <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div id="overlay-strict-note" class="card-sub" style="text-align:center;">Hold 3 seconds below to end session safely.</div>
+        <button id="hold-end-btn" class="hold-btn" type="button">
+          <span id="hold-fill" class="hold-fill"></span>
+          <span class="hold-text">Hold 3s to End Session</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
