@@ -3,7 +3,6 @@ package com.still.wellbeing
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
-import app.tauri.TauriActivity
 
 /**
  * Thin Tauri v2 Android host activity exposing the 4-permission diagnostics bridge
