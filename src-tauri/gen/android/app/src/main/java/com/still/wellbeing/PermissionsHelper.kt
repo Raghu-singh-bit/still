@@ -16,8 +16,6 @@ import org.json.JSONObject
  * 2. Display Over Other Apps
  * 3. Unrestricted Battery
  * 4. Accessibility Service
- *
- * Strictly NO Device Admin, NO uninstall protection, NO Settings tamper-blocking.
  */
 object PermissionsHelper {
 
@@ -70,6 +68,12 @@ object PermissionsHelper {
         }.apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        context.startActivity(intent)
+        runCatching { context.startActivity(intent) }.onFailure {
+            if (permissionKey == "unrestricted_battery") {
+                val fallback = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(fallback) }
+            }
+        }
     }
 }

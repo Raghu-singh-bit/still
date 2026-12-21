@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Required by Tauri v2 Android WebView local asset server (http://tauri.localhost) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Minimal wellbeing permissions: Usage Access, Overlay, Unrestricted Battery, Accessibility -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
@@ -16,7 +19,8 @@
         android:icon="@mipmap/ic_launcher"
         android:label="Still"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+        android:usesCleartextTraffic="true"
+        android:theme="@style/Theme.AppCompat.NoActionBar">
 
         <activity
             android:name=".MainActivity"

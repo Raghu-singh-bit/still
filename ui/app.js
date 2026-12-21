@@ -573,7 +573,40 @@ function bindEvents() {
   });
 }
 
-window.addEventListener('DOMContentLoaded', () => {
+async function hydrateFromRust() {
+  const st = await invokeRust('get_state');
+  if (!st) return;
+  appState.timerStrictLock = Boolean(st.timer_strict_lock);
+  if (st.youtube_guard) {
+    appState.youtube.autoClassify = Boolean(st.youtube_guard.auto_classify);
+    appState.youtube.keepStudyPastLimit = Boolean(st.youtube_guard.keep_study_channels_past_limit);
+    appState.youtube.quietStudyMode = Boolean(st.youtube_guard.quiet_study_mode);
+    appState.youtube.silentNudgeOnly = Boolean(st.youtube_guard.silent_nudge_only);
+    appState.youtube.studyMinutes = Math.floor((st.youtube_guard.study_yt_seconds_today || 0) / 60);
+    appState.youtube.distractingMinutes = Math.floor((st.youtube_guard.distracting_yt_seconds_today || 0) / 60);
+    if (st.youtube_guard.last_detected_channel) appState.youtube.lastChannel = st.youtube_guard.last_detected_channel;
+    if (st.youtube_guard.last_detected_verdict) appState.youtube.lastVerdict = st.youtube_guard.last_detected_verdict;
+    if (Array.isArray(st.youtube_guard.whitelist)) appState.youtube.whitelist = st.youtube_guard.whitelist;
+  }
+  if (st.short_form) {
+    for (const k of ['YouTubeShorts', 'InstagramReels', 'SnapchatSpotlight']) {
+      if (st.short_form[k]) {
+        appState.shortForm[k] = {
+          enabled: Boolean(st.short_form[k].enabled),
+          limit: Number(st.short_form[k].daily_limit_minutes || 0),
+        };
+      }
+    }
+  }
+  if (st.pomodoro) {
+    appState.pomodoro.work = Number(st.pomodoro.work_minutes || 25);
+    appState.pomodoro.shortBreak = Number(st.pomodoro.short_break_minutes || 5);
+    appState.pomodoro.longBreak = Number(st.pomodoro.long_break_minutes || 15);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  await hydrateFromRust().catch(() => {});
   bindEvents();
   renderHeader();
   renderHome();
