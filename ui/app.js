@@ -235,6 +235,11 @@ function renderTimers() {
 function renderAnalytics() {
   const list = document.getElementById('analytics-app-list');
   list.innerHTML = '';
+  if (!appState.apps || appState.apps.length === 0) {
+    list.innerHTML = '<div class="card-sub">No app usage recorded yet today. Grant Usage Access in Settings and tap Refresh.</div>';
+    drawAnalyticsChart();
+    return;
+  }
   for (const app of appState.apps) {
     const row = document.createElement('div');
     row.className = 'app-row';
@@ -271,7 +276,14 @@ function drawAnalyticsChart() {
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, w, h);
 
-  const pts = appState.series[appState.timeframe];
+  const pts = appState.series[appState.timeframe] || [];
+  if (pts.length === 0) {
+    ctx.fillStyle = '#71717A';
+    ctx.font = '12px Lato, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('No usage data yet for this timeframe', w / 2, h / 2);
+    return;
+  }
   const maxVal = Math.max(30, ...pts.map(pt => pt.p + pt.n + pt.u));
   const padL = 10, padR = 10, padT = 14, padB = 24;
   const plotW = w - padL - padR;
@@ -432,7 +444,13 @@ function bindEvents() {
   document.getElementById('close-settings').onclick = () => {
     document.getElementById('settings-panel').classList.remove('open');
   };
-  document.getElementById('refresh-perms').onclick = renderPermissions;
+  document.getElementById('refresh-perms').onclick = async () => {
+    renderPermissions();
+    await hydrateFromRust().catch(() => {});
+    renderHome();
+    renderBlockers();
+    renderAnalytics();
+  };
 
   // Quick Start Buttons
   document.getElementById('quick-pomo').onclick = () =>
@@ -558,9 +576,22 @@ function bindEvents() {
 
   // Analytics timeframe & chart toggles
   document.querySelectorAll('[data-tf]').forEach(btn => {
-    btn.onclick = () => {
+    btn.onclick = async () => {
       appState.timeframe = btn.dataset.tf;
       document.querySelectorAll('[data-tf]').forEach(b => b.classList.toggle('active', b === btn));
+      if (hasTauri()) {
+        try {
+          const summary = await invokeRust('get_analytics', { timeframe: appState.timeframe });
+          if (summary && Array.isArray(summary.series)) {
+            appState.series[appState.timeframe] = summary.series.map(pt => ({
+              label: (pt.date_key || '').slice(5),
+              p: pt.productive_minutes || 0,
+              n: pt.neutral_minutes || 0,
+              u: pt.unproductive_minutes || 0,
+            }));
+          }
+        } catch (_) {}
+      }
       drawAnalyticsChart();
     };
   });
@@ -574,7 +605,69 @@ function bindEvents() {
 }
 
 async function hydrateFromRust() {
+  const isNative = hasTauri() || Boolean(window.StillAndroidPermissions);
+  if (isNative) {
+    // Never show placeholder demo apps (Instagram/Snapchat/Obsidian) inside the real APK
+    appState.apps = [];
+    appState.appLimits = [];
+    appState.series = { Today: [], Days7: [], Days28: [] };
+  }
+
+  let savedCategories = {};
   const st = await invokeRust('get_state');
+  if (st) {
+    appState.timerStrictLock = Boolean(st.timer_strict_lock);
+    savedCategories = st.app_categories || {};
+    if (Array.isArray(st.app_limits)) {
+      appState.appLimits = st.app_limits.map(l => ({
+        pkg: l.package_name,
+        label: l.app_label,
+        usedMin: 0,
+        limitMin: Number(l.daily_limit_minutes || 30),
+      }));
+    }
+  }
+
+  // Pull real installed app usage directly from Android UsageStatsManager
+  if (window.StillAndroidPermissions && typeof window.StillAndroidPermissions.getTodayUsageJson === 'function') {
+    try {
+      const raw = JSON.parse(window.StillAndroidPermissions.getTodayUsageJson() || '[]');
+      const mapped = raw
+        .map(item => {
+          const catRaw = savedCategories[item.package_name] || 'Neutral';
+          const cat = catRaw === 'Productive' ? 'P' : catRaw === 'Unproductive' ? 'U' : 'N';
+          return {
+            pkg: item.package_name,
+            label: item.app_label,
+            minutes: Math.round((item.seconds || 0) / 60),
+            category: cat,
+          };
+        })
+        .filter(item => item.minutes > 0)
+        .sort((a, b) => b.minutes - a.minutes);
+
+      appState.apps = mapped;
+
+      // Update usedMin on configured app limits
+      const minsByPkg = Object.fromEntries(mapped.map(a => [a.pkg, a.minutes]));
+      appState.appLimits = appState.appLimits.map(l => ({
+        ...l,
+        usedMin: minsByPkg[l.pkg] || 0,
+      }));
+
+      // Populate Today chart bar from real totals
+      let p = 0, n = 0, u = 0;
+      for (const a of mapped) {
+        if (a.category === 'P') p += a.minutes;
+        else if (a.category === 'U') u += a.minutes;
+        else n += a.minutes;
+      }
+      if (p + n + u > 0) {
+        appState.series.Today = [{ label: 'Today', p, n, u }];
+      }
+    } catch (_) {}
+  }
+
   if (!st) return;
   appState.timerStrictLock = Boolean(st.timer_strict_lock);
   if (st.youtube_guard) {
